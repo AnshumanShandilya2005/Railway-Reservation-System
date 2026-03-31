@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RailWay — Railway Reservation System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --ink2: #3a3830;
+    --ink3: #7a7870;
+    --cream: #faf8f4;
+    --cream2: #f2efe8;
+    --cream3: #e8e4da;
+    --gold: #c9922a;
+    --gold-light: #f5e8ce;
+    --gold-dark: #8a6118;
+    --green: #2d7d52;
+    --green-light: #d4edde;
+    --red: #b83232;
+    --red-light: #f7e0e0;
+    --blue: #2456a4;
+    --blue-light: #dce7f7;
+    --border: #d8d3c8;
+    --shadow: 0 1px 3px rgba(15,14,12,0.06), 0 4px 16px rgba(15,14,12,0.04);
+    --shadow-lg: 0 2px 8px rgba(15,14,12,0.08), 0 12px 40px rgba(15,14,12,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 100;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .logo-mark {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #fff;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    padding: 8px 12px 6px;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    font-weight: 400;
+    transition: all 0.15s ease;
+    margin-bottom: 2px;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-item.active { background: var(--gold); color: #fff; font-weight: 500; }
+
+  .nav-icon {
+    width: 18px; height: 18px;
+    opacity: 0.7;
+    font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .db-status {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .db-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 6px #4ade80;
+    flex-shrink: 0;
+  }
+
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: rgba(250,248,244,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .topbar-right {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .topbar-badge {
+    background: var(--gold-light);
+    color: var(--gold-dark);
+    border: 1px solid rgba(201,146,42,0.2);
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .topbar-time {
+    font-size: 13px;
+    color: var(--ink3);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .page { display: none; padding: 32px; }
+  .page.active { display: block; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--gold));
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--ink);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--ink3);
+    display: flex; align-items: center; gap: 4px;
+  }
+
+  .stat-trend {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .trend-up { background: #d4f4e3; color: #1a6e3d; }
+  .trend-down { background: #fde8e8; color: #892020; }
+
+  .stat-icon {
+    position: absolute; top: 16px; right: 20px;
+    font-size: 28px; opacity: 0.12;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  .panel-body { padding: 24px; }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--ink3);
+    background: var(--cream2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--cream3);
+    color: var(--ink2);
+    vertical-align: middle;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--cream); }
+
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge-booked { background: var(--blue-light); color: var(--blue); }
+  .badge-cancelled { background: var(--red-light); color: var(--red); }
+  .badge-completed { background: #d4f4e3; color: var(--green); }
+  .badge-pending { background: var(--gold-light); color: var(--gold-dark); }
+  .badge-ac { background: #e8e6ff; color: #4432c8; }
+  .badge-sleeper { background: #fff0d4; color: #9a5a00; }
+  .badge-general { background: var(--cream2); color: var(--ink2); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px; font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: none;
+  }
+
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: var(--ink2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,14,12,0.2); }
+
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-gold:hover { background: var(--gold-dark); }
+
+  .btn-ghost { background: var(--cream2); color: var(--ink2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--cream3); }
+
+  .btn-danger { background: var(--red-light); color: var(--red); border: 1px solid rgba(184,50,50,0.15); }
+  .btn-danger:hover { background: #f7d0d0; }
+
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+  .form-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--ink2);
+    text-transform: uppercase;
+  }
+
+  .form-input, .form-select {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    transition: border-color 0.15s;
+    outline: none;
+    width: 100%;
+  }
+
+  .form-input:focus, .form-select:focus {
+    border-color: var(--gold);
+    background: #fff;
+  }
+
+  .form-hint { font-size: 11px; color: var(--ink3); }
+
+  #toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--ink);
+    color: #fff;
+    padding: 13px 20px;
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    z-index: 9999;
+    display: none;
+    align-items: center; gap: 10px;
+    box-shadow: var(--shadow-lg);
+    max-width: 320px;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .toast-icon { font-size: 16px; }
+
+  .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .dash-col { display: flex; flex-direction: column; gap: 20px; }
+
+  .quick-actions {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .qa-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .qa-card:hover {
+    border-color: var(--gold);
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .qa-icon { font-size: 24px; margin-bottom: 8px; }
+  .qa-label { font-size: 13px; font-weight: 500; color: var(--ink2); }
+
+  .pnr-box {
+    display: flex; gap: 12px; margin-bottom: 20px;
+  }
+
+  .pnr-input {
+    flex: 1;
+    padding: 12px 18px;
+    font-size: 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--cream);
+    outline: none;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .pnr-input:focus { border-color: var(--gold); background: #fff; }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,14,12,0.5);
+    z-index: 200;
+    display: none;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 520px;
+    max-width: 92vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.95) translateY(10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    padding: 22px 24px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 19px;
+    letter-spacing: -0.3px;
+  }
+
+  .modal-close {
+    width: 30px; height: 30px;
+    background: var(--cream2);
+    border: none; border-radius: 50%;
+    cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--ink3);
+    transition: all 0.15s;
+  }
+
+  .modal-close:hover { background: var(--cream3); color: var(--ink); }
+  .modal-body { padding: 24px; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  .train-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all 0.15s;
+  }
+
+  .train-card:hover { border-color: var(--gold); box-shadow: var(--shadow); }
+
+  .train-route {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 15px;
+  }
+
+  .train-station {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+  }
+
+  .route-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    position: relative;
+    width: 60px;
+  }
+
+  .route-line::after {
+    content: '►';
+    position: absolute;
+    right: -5px; top: -7px;
+    font-size: 8px;
+    color: var(--gold);
+  }
+
+  .train-meta { font-size: 12px; color: var(--ink3); margin-top: 4px; }
+
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  .section-sub { font-size: 13px; color: var(--ink3); margin-top: 2px; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  .table-wrapper { overflow-x: auto; }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--ink3);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+  .empty-label { font-size: 15px; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--cream3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🚆</div>
+      RailWay
+    </div>
+    <div class="logo-sub">Reservation System</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" onclick="showPage('dashboard')">
+      <span class="nav-icon">▦</span> Dashboard
+    </a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" onclick="showPage('passengers')">
+      <span class="nav-icon">👤</span> Passengers
+    </a>
+    <a class="nav-item" onclick="showPage('trains')">
+      <span class="nav-icon">🚂</span> Trains
+    </a>
+    <a class="nav-item" onclick="showPage('tickets')">
+      <span class="nav-icon">🎫</span> Tickets
+    </a>
+    <a class="nav-item" onclick="showPage('payments')">
+      <span class="nav-icon">💳</span> Payments
+    </a>
+    <div class="nav-section-label">Tools</div>
+    <a class="nav-item" onclick="showPage('pnr')">
+      <span class="nav-icon">🔍</span> PNR Search
+    </a>
+    <a class="nav-item" onclick="showPage('reports')">
+      <span class="nav-icon">📊</span> Reports
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="db-status">
+      <div class="db-dot"></div>
+      <span>Oracle DB · Connected</span>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <div class="topbar-badge" id="clock">--:--:--</div>
+      <button class="btn btn-gold btn-sm" onclick="openModal('book-modal')">+ Book Ticket</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Good afternoon 👋</div>
+        <div class="section-sub">Here's what's happening with your railway system today</div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent: var(--gold)">
+        <div class="stat-icon">🎫</div>
+        <div class="stat-label">Total Tickets</div>
+        <div class="stat-value" id="stat-tickets">—</div>
+        <div class="stat-sub">All reservations</div>
+      </div>
+      <div class="stat-card" style="--accent: var(--green)">
+        <div class="stat-icon">👤</div>
+        <div class="stat-label">Passengers</div>
+        <div class="stat-value" id="stat-passengers">—</div>
+        <div class="stat-sub">Registered users</div>
+      </div>
+      <div class="stat-card" style="--accent: var(--blue)">
+        <div class="stat-icon">🚂</div>
+        <div class="stat-label">Active Trains</div>
+        <div class="stat-value" id="stat-trains">—</div>
+        <div class="stat-sub">Across all routes</div>
+      </div>
+      <div class="stat-card" style="--accent: var(--red)">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="stat-revenue">₹—</div>
+        <div class="stat-sub">Paid transactions</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Recent Bookings</div>
+            <button class="btn btn-ghost btn-sm" onclick="showPage('tickets')">View all →</button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Passenger</th>
+                  <th>Train</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-tickets">
+                <tr><td colspan="5" style="text-align:center;color:var(--ink3);padding:24px">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Bookings This Week</div>
+          </div>
+          <div class="panel-body">
+            <div id="weekly-chart" style="display:flex;align-items:flex-end;gap:8px;height:80px;width:100%;margin-bottom:20px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Quick Actions</div>
+          </div>
+          <div class="panel-body">
+            <div class="quick-actions">
+              <div class="qa-card" onclick="openModal('passenger-modal')">
+                <div class="qa-icon">👤</div>
+                <div class="qa-label">Add Passenger</div>
+              </div>
+              <div class="qa-card" onclick="openModal('book-modal')">
+                <div class="qa-icon">🎫</div>
+                <div class="qa-label">Book Ticket</div>
+              </div>
+              <div class="qa-card" onclick="openModal('train-modal')">
+                <div class="qa-icon">🚂</div>
+                <div class="qa-label">Add Train</div>
+              </div>
+              <div class="qa-card" onclick="showPage('pnr')">
+                <div class="qa-icon">🔍</div>
+                <div class="qa-label">PNR Search</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Top Trains</div>
+          </div>
+          <div class="panel-body" id="top-trains-list">
+            <div style="color:var(--ink3);font-size:13px">Loading...</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Ticket Status</div>
+          </div>
+          <div class="panel-body">
+            <div id="status-breakdown"><div style="color:var(--ink3);font-size:13px">Loading...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSENGERS PAGE -->
+  <div class="page" id="page-passengers">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Passengers</div>
+        <div class="section-sub">Manage all registered passengers</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('passenger-modal')">+ Add Passenger</button>
+    </div>
+    <div class="panel">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="passengers-table">
+            <tr><td colspan="7" style="text-align:center;color:var(--ink3);padding:24px">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAINS PAGE -->
+  <div class="page" id="page-trains">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Trains</div>
+        <div class="section-sub">Manage fleet and schedules</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('train-modal')">+ Add Train</button>
+    </div>
+    <div id="trains-list"><div style="color:var(--ink3);padding:24px">Loading...</div></div>
+  </div>
+
+  <!-- TICKETS PAGE -->
+  <div class="page" id="page-tickets">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Tickets</div>
+        <div class="section-sub">All bookings and reservations</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal('book-modal')">+ Book Ticket</button>
+    </div>
+    <div class="panel">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Passenger</th>
+              <th>Train</th>
+              <th>Journey Date</th>
+              <th>Seat</th>
+              <th>Coach</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-table">
+            <tr><td colspan="8" style="text-align:center;color:var(--ink3);padding:24px">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYMENTS PAGE -->
+  <div class="page" id="page-payments">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Payments</div>
+        <div class="section-sub">Revenue and transaction records</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Payment ID</th>
+              <th>Ticket ID</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="payments-table">
+            <tr><td colspan="6" style="text-align:center;color:var(--ink3);padding:24px">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PNR PAGE -->
+  <div class="page" id="page-pnr">
+    <div class="section-header">
+      <div>
+        <div class="section-title">PNR Search</div>
+        <div class="section-sub">Look up any ticket by Ticket ID</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-body">
+        <div class="pnr-box">
+          <input class="pnr-input" id="pnr-input" placeholder="ENTER TICKET ID..." maxlength="20">
+          <button class="btn btn-gold" onclick="searchPNR()">🔍 Search</button>
+        </div>
+        <div id="pnr-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS PAGE -->
+  <div class="page" id="page-reports">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Reports & Analytics</div>
+        <div class="section-sub">Summary insights from your database</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Revenue by Train</div></div>
+        <div class="panel-body" id="report-revenue-train"><div style="color:var(--ink3)">Loading...</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Bookings by Status</div></div>
+        <div class="panel-body" id="report-status"><div style="color:var(--ink3)">Loading...</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Passenger Demographics</div></div>
+        <div class="panel-body" id="report-demographics"><div style="color:var(--ink3)">Loading...</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Coach Type Distribution</div></div>
+        <div class="panel-body" id="report-coach"><div style="color:var(--ink3)">Loading...</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODALS -->
+
+<!-- Add Passenger Modal -->
+<div class="modal-overlay" id="passenger-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Register New Passenger</div>
+      <button class="modal-close" onclick="closeModal('passenger-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" id="p-name" placeholder="e.g. Arjun Sharma">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input class="form-input" id="p-age" type="number" placeholder="25" min="1" max="120">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" id="p-gender">
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="p-email" type="email" placeholder="arjun@email.com">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" id="p-phone" placeholder="+91 98765 43210">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('passenger-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPassenger()">Register Passenger</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Train Modal -->
+<div class="modal-overlay" id="train-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Train</div>
+      <button class="modal-close" onclick="closeModal('train-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Train Name</label>
+          <input class="form-input" id="t-name" placeholder="e.g. Shatabdi Express">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Train Number</label>
+          <input class="form-input" id="t-number" placeholder="12345" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Source Station</label>
+          <input class="form-input" id="t-src" placeholder="Chennai Central">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Destination Station</label>
+          <input class="form-input" id="t-dst" placeholder="Mumbai CST">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Departure</label>
+          <input class="form-input" id="t-dep" type="time">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Arrival</label>
+          <input class="form-input" id="t-arr" type="time">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Seats</label>
+          <input class="form-input" id="t-seats" type="number" placeholder="200">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Coach Type</label>
+          <select class="form-select" id="t-coach">
+            <option>AC First Class</option>
+            <option>AC 2-Tier</option>
+            <option>AC 3-Tier</option>
+            <option>Sleeper</option>
+            <option>General</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('train-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addTrain()">Add Train</button>
+    </div>
+  </div>
+</div>
+
+<!-- Book Ticket Modal -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Book New Ticket</div>
+      <button class="modal-close" onclick="closeModal('book-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Passenger</label>
+          <select class="form-select" id="bk-passenger">
+            <option value="">— select passenger —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Train</label>
+          <select class="form-select" id="bk-train">
+            <option value="">— select train —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Journey Date</label>
+          <input class="form-input" id="bk-date" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Seat Number</label>
+          <input class="form-input" id="bk-seat" placeholder="e.g. A12">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Fare (₹)</label>
+          <input class="form-input" id="bk-fare" type="number" placeholder="850">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Payment Method</label>
+          <select class="form-select" id="bk-payment">
+            <option>UPI</option>
+            <option>Credit Card</option>
+            <option>Debit Card</option>
+            <option>Net Banking</option>
+            <option>Cash</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('book-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="bookTicket()">🎫 Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">
+  <span class="toast-icon" id="toast-icon">✓</span>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  CONFIG — change base URL if your Flask server runs elsewhere
+// ════════════════════════════════════════════════════════════
+const API = "http://127.0.0.1:5000";
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════════
+
+function statusBadge(s) {
+  if (!s) return '';
+  const cls = {
+    Booked: 'badge-booked', booked: 'badge-booked',
+    Cancelled: 'badge-cancelled', cancelled: 'badge-cancelled',
+    Completed: 'badge-completed', completed: 'badge-completed',
+    Pending: 'badge-pending', pending: 'badge-pending',
+    Paid: 'badge-completed', paid: 'badge-completed',
+    Refunded: 'badge-cancelled', refunded: 'badge-cancelled'
+  };
+  const label = String(s).charAt(0).toUpperCase() + String(s).slice(1).toLowerCase();
+  return `<span class="badge ${cls[s] || 'badge-general'}">${label}</span>`;
+}
+
+function coachBadge(c) {
+  if (!c) return '<span class="badge badge-general">—</span>';
+  if (c.includes('AC First') || c.includes('AC 1')) return `<span class="badge badge-ac">AC 1st</span>`;
+  if (c.includes('AC 2'))    return `<span class="badge badge-ac">AC 2T</span>`;
+  if (c.includes('AC 3'))    return `<span class="badge badge-ac">AC 3T</span>`;
+  if (c.toLowerCase().includes('sleeper')) return `<span class="badge badge-sleeper">SL</span>`;
+  return `<span class="badge badge-general">GEN</span>`;
+}
+
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = type === 'success' ? '✓' : '⚠';
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.display = 'flex';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard', passengers: 'Passengers', trains: 'Trains',
+    tickets: 'Tickets', payments: 'Payments', pnr: 'PNR Search', reports: 'Reports'
+  };
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+  document.querySelectorAll('.nav-item').forEach(n => {
+    const oc = n.getAttribute('onclick') || '';
+    if (oc.includes("'" + id + "'")) n.classList.add('active');
+  });
+  // Reload the relevant data for the visible page
+  loadPageData(id);
+}
+
+function openModal(id) {
+  updateDropdowns();
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ════════════════════════════════════════════════════════════
+//  API CALLS — Passengers
+// ════════════════════════════════════════════════════════════
+
+function loadPassengers() {
+  fetch(`${API}/passengers`)
+    .then(res => res.json())
+    .then(data => {
+      const table = document.getElementById('passengers-table');
+      if (!table) return;
+      if (!data.length) {
+        table.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👤</div><div class="empty-label">No passengers yet</div></div></td></tr>';
+        return;
+      }
+      // Expects rows like [id, name, age, gender, email, phone?, ...]
+      table.innerHTML = data.map(p => `
+        <tr>
+          <td><span class="mono">#${p[0]}</span></td>
+          <td><strong>${p[1]}</strong></td>
+          <td>${p[2]}</td>
+          <td>${p[3]}</td>
+          <td style="color:var(--ink3)">${p[4] || '—'}</td>
+          <td class="mono">${p[5] || '—'}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="deletePassenger(${p[0]})">Delete</button>
+          </td>
+        </tr>`).join('');
+
+      // Update stat card
+      document.getElementById('stat-passengers').textContent = data.length;
+
+      // Update passenger dropdown in book modal
+      const ps = document.getElementById('bk-passenger');
+      if (ps) {
+        const current = ps.value;
+        ps.innerHTML = '<option value="">— select passenger —</option>' +
+          data.map(p => `<option value="${p[0]}" ${p[0] == current ? 'selected' : ''}>${p[1]} (#${p[0]})</option>`).join('');
+      }
+
+      // Dashboard demographics report
+      renderDemographicsFromPassengers(data);
+    })
+    .catch(() => {
+      const table = document.getElementById('passengers-table');
+      if (table) table.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--red);padding:24px">⚠ Could not reach server</td></tr>';
+    });
+}
+
+function addPassenger() {
+  const name   = document.getElementById('p-name').value.trim();
+  const age    = document.getElementById('p-age').value;
+  const gender = document.getElementById('p-gender').value;
+  const email  = document.getElementById('p-email').value.trim();
+  const phone  = document.getElementById('p-phone').value.trim();
+
+  if (!name || !age || !email) { toast('Please fill in all required fields', 'error'); return; }
+
+  fetch(`${API}/add_passenger`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, age, gender, email, phone })
+  })
+    .then(res => res.json())
+    .then(() => {
+      closeModal('passenger-modal');
+      ['p-name','p-age','p-email','p-phone'].forEach(id => document.getElementById(id).value = '');
+      toast('Passenger registered successfully');
+      loadPassengers();
+    })
+    .catch(() => toast('Failed to add passenger — check server', 'error'));
+}
+
+function deletePassenger(id) {
+  if (!confirm('Delete this passenger and all their tickets?')) return;
+  fetch(`${API}/delete_passenger/${id}`, { method: 'DELETE' })
+    .then(() => { toast('Passenger deleted'); loadPassengers(); loadTickets(); loadPayments(); })
+    .catch(() => toast('Delete failed — check server', 'error'));
+}
+
+// ════════════════════════════════════════════════════════════
+//  API CALLS — Trains
+// ════════════════════════════════════════════════════════════
+
+function loadTrains() {
+  fetch(`${API}/trains`)
+    .then(res => res.json())
+    .then(data => {
+      const el = document.getElementById('trains-list');
+
+      if (el) {
+        if (!data.length) {
+          el.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🚂</div>
+              <div class="empty-label">No trains added</div>
+            </div>`;
+        } else {
+          // ✅ Correct structure: [id, name, source, destination]
+          el.innerHTML = data.map(t => {
+            const [id, name, src, dst] = t;
+
+            return `
+              <div class="train-card">
+                <div>
+                  <div class="train-route">
+                    <div>
+                      <div class="train-station">${src || '—'}</div>
+                      <div class="train-meta">—</div>
+                    </div>
+
+                    <div class="route-line"></div>
+
+                    <div>
+                      <div class="train-station">${dst || '—'}</div>
+                      <div class="train-meta">—</div>
+                    </div>
+                  </div>
+
+                  <div class="train-meta" style="margin-top:6px">
+                    ${name} · #${id}
+                  </div>
+                </div>
+
+                <div style="text-align:right">
+                  <div style="font-size:12px;color:var(--ink3)">— seats</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // ✅ Update stats
+      const stat = document.getElementById('stat-trains');
+      if (stat) stat.textContent = data.length;
+
+      // ✅ Update dropdown
+      const ts = document.getElementById('bk-train');
+      if (ts) {
+        const current = ts.value;
+
+        ts.innerHTML = '<option value="">— select train —</option>' + data.map(t => `<option value="${t[0]}">${t[1]} · ${t[2]}→${t[3]}</option>`).join('');
+      }
+
+      // Optional (safe call)
+      if (typeof renderTopTrainsFromData === 'function') {
+        renderTopTrainsFromData(data);
+      }
+    })
+    .catch(() => {
+      const el = document.getElementById('trains-list');
+      if (el) {
+        el.innerHTML = `
+          <div style="color:var(--red);padding:24px">
+            ⚠ Could not reach server
+          </div>`;
+      }
+    });
+}
+
+function addTrain() {
+  const name   = document.getElementById('t-name').value.trim();
+  const number = document.getElementById('t-number').value;
+  const src    = document.getElementById('t-src').value.trim();
+  const dst    = document.getElementById('t-dst').value.trim();
+  const dep    = document.getElementById('t-dep').value;
+  const arr    = document.getElementById('t-arr').value;
+  const seats  = document.getElementById('t-seats').value;
+  const coach  = document.getElementById('t-coach').value;
+
+  if (!name || !src || !dst) { toast('Please fill in all required fields', 'error'); return; }
+
+  fetch(`${API}/add_train`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, number, src, dst, dep, arr, seats, coach })
+  })
+    .then(res => res.json())
+    .then(() => {
+      closeModal('train-modal');
+      toast('Train added successfully');
+      loadTrains();
+    })
+    .catch(() => toast('Failed to add train — check server', 'error'));
+}
+
+// ════════════════════════════════════════════════════════════
+//  API CALLS — Tickets
+// ════════════════════════════════════════════════════════════
+
+function loadTickets() {
+  fetch(`${API}/tickets`)
+    .then(res => res.json())
+    .then(data => {
+      const table = document.getElementById('tickets-table');
+      if (table) {
+        if (!data.length) {
+          table.innerHTML = '<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🎫</div><div class="empty-label">No tickets yet</div></div></td></tr>';
+        } else {
+          table.innerHTML = data.map(t => `
+            <tr>
+              <td><span class="mono" style="color:var(--gold-dark)">${t[0]}</span></td>
+              <td>${t[1] || '—'}</td>
+              <td>${t[2] || '—'}</td>
+              <td class="mono">${t[3] || '—'}</td>
+              <td>${t[4] || '—'}</td>
+              <td>${t[5] || 'General'}</td>
+              <td>${statusBadge(t[6])}</td>
+              <td>
+                ${t[6] === 'Booked' ? `<button class="btn btn-danger btn-sm" onclick="cancelTicket(${t[0]})">Cancel</button>` : ''}
+              </td>
+            </tr>`).join('');
+        }
+      }
+
+      // Update stats
+      const stat = document.getElementById('stat-tickets');
+      if (stat) stat.textContent = data.length;
+
+      // Update dashboard recent tickets
+      renderRecentTickets(data);
+      renderStatusBreakdown(data);
+      renderWeeklyChart(data);
+    })
+    .catch(() => {
+      const table = document.getElementById('tickets-table');
+      if (table) table.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--red);padding:24px">⚠ Could not reach server</td></tr>';
+    });
+}
+
+function bookTicket() {
+  const pid     = document.getElementById('bk-passenger').value;
+  const tid     = document.getElementById('bk-train').value;
+  const date    = document.getElementById('bk-date').value;
+  const seat    = document.getElementById('bk-seat').value.trim();
+  const fare    = document.getElementById('bk-fare').value;
+  const method  = document.getElementById('bk-payment').value;
+
+  if (!pid || !tid || !date || !seat || !fare) { toast('Please fill in all fields', 'error'); return; }
+
+  fetch(`${API}/book_ticket`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ticket_id: Date.now(),
+      date,
+      seat,
+      passenger_id: pid,
+      train_id: tid,
+      fare,
+      payment_method: method
+    })
+  })
+    .then(res => res.json())
+    .then(resp => {
+      closeModal('book-modal');
+      toast(`Ticket booked successfully!`);
+      loadTickets();
+      loadPayments();
+    })
+    .catch(() => toast('Booking failed — check server', 'error'));
+}
+
+function cancelTicket(id) {
+  if (!confirm(`Cancel ticket ${id}? This cannot be undone.`)) return;
+  fetch(`${API}/cancel_ticket/${id}`, { method: 'PUT' })
+    .then(() => {
+      toast(`Ticket ${id} cancelled`);
+      loadTickets();
+      loadPayments();
+    })
+    .catch(() => toast('Cancellation failed — check server', 'error'));
+}
+
+// ════════════════════════════════════════════════════════════
+//  API CALLS — Payments
+// ════════════════════════════════════════════════════════════
+
+function loadPayments() {
+  fetch(`${API}/payments`)
+    .then(res => res.json())
+    .then(data => {
+      const tb = document.getElementById('payments-table');
+      if (tb) {
+        if (!data.length) {
+          tb.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">💳</div><div class="empty-label">No payments yet</div></div></td></tr>';
+        } else {
+          // Expects rows like [pay_id, ticket_id, amount, method, date, status]
+          tb.innerHTML = data.map(p => `
+            <tr>
+              <td><span class="mono">${p[0]}</span></td>
+              <td><span class="mono" style="color:var(--gold-dark)">${p[1]}</span></td>
+              <td><strong>₹${Number(p[2]).toLocaleString('en-IN')}</strong></td>
+              <td>${p[3] || '—'}</td>
+              <td class="mono">${p[4] || '—'}</td>
+              <td>${statusBadge(p[5])}</td>
+            </tr>`).join('');
+        }
+      }
+
+      // Compute total paid revenue
+      const total = data
+        .filter(p => (p[5] || '').toLowerCase() === 'paid')
+        .reduce((s, p) => s + Number(p[2] || 0), 0);
+      document.getElementById('stat-revenue').textContent = '₹' + total.toLocaleString('en-IN');
+
+      renderRevenueByTrain(data);
+    })
+    .catch(() => {
+      const tb = document.getElementById('payments-table');
+      if (tb) tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--red);padding:24px">⚠ Could not reach server</td></tr>';
+    });
+}
+
+// ════════════════════════════════════════════════════════════
+//  PNR SEARCH
+// ════════════════════════════════════════════════════════════
+
+function searchPNR() {
+  const id = document.getElementById('pnr-input').value.trim();
+  const result = document.getElementById('pnr-result');
+  if (!id) {
+    result.innerHTML = '<div style="color:var(--ink3);text-align:center;padding:20px">Enter a Ticket ID</div>';
+    return;
+  }
+
+  fetch(`${API}/ticket/${encodeURIComponent(id)}`)
+    .then(res => {
+      if (!res.ok) throw new Error('not found');
+      return res.json();
+    })
+    .then(tk => {
+      // Expects an object or array with ticket details
+      // Gracefully handle both array format and object format
+      const ticketId    = Array.isArray(tk) ? tk[0] : tk.ticket_id || tk.id;
+      const passenger   = Array.isArray(tk) ? tk[1] : tk.passenger_name || tk.passenger;
+      const train       = Array.isArray(tk) ? tk[2] : tk.train_name || tk.train;
+      const date        = Array.isArray(tk) ? tk[3] : tk.date;
+      const seat        = Array.isArray(tk) ? tk[4] : tk.seat;
+      const status      = Array.isArray(tk) ? tk[5] : tk.status;
+      const amount      = Array.isArray(tk) ? tk[6] : tk.amount || tk.fare;
+      const route       = Array.isArray(tk) ? tk[7] : tk.route || '';
+
+      result.innerHTML = `
+        <div class="panel" style="margin-top:0">
+          <div class="panel-header" style="background:var(--cream2)">
+            <div class="panel-title" style="font-size:14px">Ticket Found</div>
+            ${statusBadge(status)}
+          </div>
+          <div class="panel-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+              <div>
+                <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Ticket ID</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--gold-dark)">${ticketId}</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Journey Date</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:18px">${date || '—'}</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Passenger</div>
+                <div style="font-size:16px;font-weight:500">${passenger || '—'}</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Train</div>
+                <div style="font-size:16px;font-weight:500">${train || '—'}</div>
+                ${route ? `<div style="font-size:12px;color:var(--ink3)">${route}</div>` : ''}
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Seat</div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:18px">${seat || '—'}</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Amount Paid</div>
+                <div style="font-family:'DM Serif Display',serif;font-size:22px;color:var(--gold)">
+                  ${amount != null ? '₹' + Number(amount).toLocaleString('en-IN') : '—'}
+                </div>
+              </div>
+            </div>
+            ${(status || '').toLowerCase() === 'booked'
+              ? `<div style="margin-top:20px">
+                  <button class="btn btn-danger" onclick="cancelTicket('${ticketId}');document.getElementById('pnr-input').value='${ticketId}';setTimeout(searchPNR,600)">
+                    Cancel This Ticket
+                  </button>
+                </div>`
+              : ''}
+          </div>
+        </div>`;
+    })
+    .catch(() => {
+      result.innerHTML = `
+        <div style="text-align:center;padding:40px;color:var(--red)">
+          <div style="font-size:36px;margin-bottom:12px">✕</div>
+          <div>No ticket found for <strong>${id}</strong></div>
+        </div>`;
+    });
+}
+
+// ════════════════════════════════════════════════════════════
+//  DASHBOARD RENDER HELPERS  (work from already-fetched data)
+// ════════════════════════════════════════════════════════════
+
+function renderRecentTickets(data) {
+  const el = document.getElementById('recent-tickets');
+  if (!el) return;
+  const recent = [...data].slice(0, 5).reverse();
+  el.innerHTML = recent.map(tk => `
+    <tr>
+      <td><span class="mono" style="color:var(--gold-dark);font-size:12px">${tk[0]}</span></td>
+      <td>${tk[1] || '—'}</td>
+      <td>${tk[2] || '—'}</td>
+      <td class="mono" style="font-size:12px">${tk[3] || '—'}</td>
+      <td>${statusBadge(tk[6])}</td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--ink3);padding:24px">No bookings yet</td></tr>';
+}
+
+function renderStatusBreakdown(data) {
+  const el = document.getElementById('status-breakdown');
+  if (!el) return;
+  const counts = {};
+  data.forEach(t => {
+    const s = (t[6] || 'unknown').charAt(0).toUpperCase() + (t[6] || 'unknown').slice(1).toLowerCase();
+    counts[s] = (counts[s] || 0) + 1;
+  });
+  const total = data.length || 1;
+  const colors = { Booked: 'var(--blue)', Completed: 'var(--green)', Cancelled: 'var(--red)' };
+  el.innerHTML = Object.entries(counts).map(([s, c]) => {
+    const pct = Math.round((c / total) * 100);
+    const col = colors[s] || 'var(--gold)';
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span style="color:var(--ink2)">${s}</span>
+        <span style="font-weight:500;color:${col}">${c} <span style="font-size:11px;color:var(--ink3)">(${pct}%)</span></span>
+      </div>
+      <div style="height:6px;background:var(--cream3);border-radius:3px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${col};border-radius:3px;transition:width .4s"></div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:var(--ink3);font-size:13px">No data</div>';
+}
+
+function renderTopTrainsFromData(data) {
+  const el = document.getElementById('top-trains');
+  data.forEach(p => { const g = p[3] || 'Unknown'; gc[g] = (gc[g] || 0) + 1; });
+  rd.innerHTML = Object.entries(gc).map(([g, c]) => {
+    const pct = Math.round((c / data.length) * 100);
+    return `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+        <span>${g}</span><span style="font-weight:500">${c} (${pct}%)</span>
+      </div>
+      <div style="height:6px;background:var(--cream3);border-radius:3px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:var(--gold);border-radius:3px"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRevenueByTrain(payments) {
+  const el = document.getElementById('report-revenue-train');
+  if (!el) return;
+  // payments: [pay_id, ticket_id, amount, method, date, status, train_name?]
+  // If your API doesn't include train_name in payments, this will show ticket_id grouping instead
+  const rev = {};
+  payments.filter(p => (p[5] || '').toLowerCase() === 'paid').forEach(p => {
+    const key = p[6] || p[1]; // train name if available, else ticket id
+    rev[key] = (rev[key] || 0) + Number(p[2] || 0);
+  });
+  if (!Object.keys(rev).length) { el.innerHTML = '<div style="color:var(--ink3)">No revenue data</div>'; return; }
+  el.innerHTML = Object.entries(rev).map(([name, amt]) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--cream3)">
+      <span style="font-size:14px">${name}</span>
+      <span style="font-family:'DM Serif Display',serif;font-size:18px;color:var(--gold)">₹${amt.toLocaleString('en-IN')}</span>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+//  REPORTS PAGE
+// ════════════════════════════════════════════════════════════
+
+function loadReports() {
+  // Status report from tickets
+  fetch(`${API}/tickets`)
+    .then(r => r.json())
+    .then(data => {
+      const rs = document.getElementById('report-status');
+      const rc = document.getElementById('report-coach');
+      if (rs) {
+        const counts = {};
+        data.forEach(t => { const s = t[6] || 'Unknown'; counts[s] = (counts[s]||0)+1; });
+        rs.innerHTML = Object.entries(counts).map(([s, c]) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--cream3)">
+            <span>${statusBadge(s)}</span>
+            <span style="font-family:'DM Serif Display',serif;font-size:20px">${c}</span>
+          </div>`).join('') || '<div style="color:var(--ink3)">No data</div>';
+      }
+      if (rc) {
+        const cc = {};
+        data.forEach(tk => { const c = tk[5] || 'Unknown'; cc[c] = (cc[c]||0)+1; });
+        rc.innerHTML = Object.entries(cc).map(([c, n]) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--cream3)">
+            <span>${coachBadge(c)} <span style="font-size:13px;margin-left:6px">${c}</span></span>
+            <span style="font-family:'DM Serif Display',serif;font-size:18px">${n}</span>
+          </div>`).join('') || '<div style="color:var(--ink3)">No data</div>';
+      }
+    }).catch(() => {});
+}
+
+// ════════════════════════════════════════════════════════════
+//  DROPDOWNS FOR MODALS
+// ════════════════════════════════════════════════════════════
+
+function updateDropdowns() {
+  // Fetch fresh data for dropdowns every time a modal opens
+  fetch(`${API}/passengers`)
+    .then(r => r.json())
+    .then(data => {
+      const ps = document.getElementById('bk-passenger');
+      if (ps) {
+        ps.innerHTML = '<option value="">— select passenger —</option>' +
+          data.map(p => `<option value="${p[0]}">${p[1]} (#${p[0]})</option>`).join('');
+      }
+    }).catch(() => {});
+
+  fetch(`${API}/trains`)
+    .then(r => r.json())
+    .then(data => {
+      const ts = document.getElementById('bk-train');
+      if (ts) {
+        ts.innerHTML = '<option value="">— select train —</option>' +
+          data.map(t => `<option value="${t[0]}">${t[1]} · ${t[3]}→${t[4]}</option>`).join('');
+      }
+    }).catch(() => {});
+}
+
+// ════════════════════════════════════════════════════════════
+//  PAGE DATA LOADER
+// ════════════════════════════════════════════════════════════
+
+function loadPageData(page) {
+  switch (page) {
+    case 'dashboard':
+      loadPassengers();
+      loadTrains();
+      loadTickets();
+      loadPayments();
+      break;
+    case 'passengers': loadPassengers(); break;
+    case 'trains':     loadTrains();     break;
+    case 'tickets':    loadTickets();    break;
+    case 'payments':   loadPayments();   break;
+    case 'reports':
+      loadPassengers();
+      loadPayments();
+      loadReports();
+      break;
+    // pnr: only loads on explicit search
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  CLOCK
+// ════════════════════════════════════════════════════════════
+
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ════════════════════════════════════════════════════════════
+//  INIT — load dashboard data on page start
+// ════════════════════════════════════════════════════════════
+
+window.onload = function() {
+  loadPageData('dashboard');
+};
+</script>
+</body>
+</html>
